@@ -173,3 +173,121 @@ h1{overflow-wrap:anywhere;line-height:1.04}
 @media(max-width:359px){main{padding-left:9px;padding-right:9px}.hero{grid-template-columns:minmax(0,94px) minmax(0,1fr)}.hero h1{font-size:1.4rem!important}.hero .paper{padding:12px 9px}.brand{font-size:.75rem}.venue-actions>*{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.venue:hover,.venue:hover .foodicon img{transform:none}}
 @media(max-width:760px){body[data-page=locations] .selected-banner-info>p.muted:not(.local-note){display:none}body[data-page=locations] .selected-banner .local-note{margin-top:4px}.selected-banner .actions>*{line-height:1.25}body[data-page=dashboard] .grid:last-child{grid-template-columns:1fr 1fr}body[data-page=dashboard] .grid:last-child .paper{display:flex;flex-direction:column}body[data-page=dashboard] .grid:last-child .paper .btn{margin-top:auto;padding:8px 5px;font-size:.82rem}}
+
+/* V5 — Mission Celebration: Royal Parchment Certificate, Dynamic Stamps & Party Billing */
+.telugu-banner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}
+.telugu-banner .lead-quote{margin:0}
+.telugu-pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill-chip{font-size:.76rem;padding:5px 10px;border-radius:999px;background:#1a2634;border:1px solid #c9974377;color:#f5deb3;font-weight:650}
+
+.celebration-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,0.9fr);gap:20px;align-items:start}
+.celebration-main,.celebration-billing-panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+.cert-parchment{background:radial-gradient(circle at 50% 42%,#fdf5e2 0%,#f0d9a8 62%,#d7b06f 100%);color:#26170d;border:6px double #8d6116;border-radius:8px;padding:10px;box-shadow:0 16px 40px #0008,inset 0 0 28px #a5772d44;font-family:Georgia,'Palatino Linotype','Book Antiqua',serif}
+.cert-ornament-inner{border:2px solid #b5862e;padding:16px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);gap:14px;position:relative;background:radial-gradient(circle at 18% 12%,#ffffff40,transparent 40%)}
+.cert-left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0;padding-right:10px;border-right:1px solid #c59743}
+.cert-kicker{font-family:system-ui,sans-serif;font-size:.64rem;font-weight:800;letter-spacing:.12em;color:#831d19;text-transform:uppercase}
+.cert-title{font-size:1.12rem;line-height:1.25;margin:0;color:#2b160a;letter-spacing:.03em;text-align:center}
+.cert-portrait-row{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0}
+.cert-laurel{width:46px;height:78px;flex:none}
+.cert-laurel.is-right{transform:scaleX(-1)}
+.cert-avatar-frame{width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid #b7811f;box-shadow:0 4px 12px #0004,0 0 0 2px #f6df9d;background:#fff;flex:none}
+.cert-avatar-frame img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.cert-presented{margin:0;font-style:italic;font-size:.82rem;color:#5a3b1b}
+.cert-ribbon{position:relative;background:linear-gradient(180deg,#a81d2a,#6b0d16);color:#fff4d8;padding:7px 18px;font-weight:800;font-size:.86rem;letter-spacing:.06em;border:1px solid #e4b55a;box-shadow:0 4px 10px #0004;max-width:100%;overflow-wrap:anywhere}
+.cert-achievement{margin:4px 0 0;font-size:.98rem;color:#173654;line-height:1.25}
+.cert-message{margin:0;font-size:.78rem;line-height:1.45;color:#352113;max-width:44ch}
+.cert-seals-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;margin-top:4px}
+.cert-medal-svg{width:64px;height:82px;flex:none}
+.cert-stamp-box{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ltm-rubber-stamp{width:116px;height:116px;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px #0002)}
+.stamp-micro{font-family:system-ui,sans-serif;font-size:.58rem;color:#6e2420;font-weight:700}
+.cert-qr-box{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:system-ui,sans-serif;font-size:.63rem;font-weight:750;color:#2b1a0c}
+.qr-svg-wrap{background:#fff;padding:4px;border:2px solid #b48a40;border-radius:4px;line-height:0;flex:none}
+.qr-svg-wrap svg{width:76px;height:76px;display:block}
+
+.cert-status-strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;margin-top:4px;font-family:system-ui,sans-serif}
+.status-pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;font-size:.64rem;font-weight:850;letter-spacing:.04em;border:1.5px solid}
+.status-pill.tone-green{background:#e3f7eb;border-color:#157f47;color:#0f5e34}
+.status-pill.tone-red{background:#fde8ea;border-color:#bd1e2c;color:#9e1421}
+.status-pill.tone-amber{background:#fef3d6;border-color:#b76e00;color:#8f5200}
+.status-pill.tone-gold{background:#fff4d4;border-color:#9c6e18;color:#714d0c}
+
+.cert-right{display:flex;flex-direction:column;min-width:0;background:#fcf3dd;border:2px solid #a97b28;border-radius:4px;overflow:hidden;font-family:system-ui,sans-serif}
+.cert-ledger-head{background:#8b1621;color:#fff5dc;padding:8px 12px;font-family:Georgia,serif;font-weight:800;font-size:.82rem;letter-spacing:.05em}
+.cert-bill-table{width:100%;border-collapse:collapse;font-size:.71rem;color:#23160c}
+.cert-bill-table th,.cert-bill-table td{padding:4px 8px;text-align:left;border-bottom:1px solid #e4cfa0;vertical-align:top;overflow-wrap:anywhere}
+.cert-bill-table tr:nth-child(even){background:#f4e5c0}
+.cert-bill-table th{color:#5e4226;font-weight:700;width:44%}
+.cert-bill-table td{font-weight:750;color:#1b1109}
+
+.cert-footer{grid-column:1/-1;border-top:1px solid #c59743;padding-top:8px;text-align:center}
+.cert-tagline{margin:0 0 3px;color:#8b1621;font-style:italic;font-weight:800;font-size:.85rem}
+.cert-disclaimer{margin:0;font-family:system-ui,sans-serif;font-size:.66rem;line-height:1.4;color:#4e3824}
+.cert-disclaimer-dark{margin:2px 0 0;font-size:.76rem;line-height:1.45;color:#cbd5e1;border-top:1px solid #2e3b49;padding-top:10px}
+
+.stamp-showcase-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.stamp-showcase-seal{background:radial-gradient(circle,#fbf1d7,#dfbc7c);border:2px solid #a67827;border-radius:10px;padding:10px;display:grid;place-items:center}
+.stamp-showcase-seal .ltm-rubber-stamp{width:132px;height:132px}
+.stamp-showcase .cert-status-strip{justify-content:flex-start}
+
+.mc-venue-switch label{margin-top:0}
+.mc-venue-body{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;align-items:start}
+.mc-venue-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mc-venue-info h3{margin:0;font-size:1.15rem}
+.mc-qr-inline{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0c141d;border:1px solid #354454;border-radius:8px;margin-top:4px}
+.mc-qr-inline p{margin:2px 0 0;font-size:.78rem}
+
+.billing-inputs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.billing-inputs-grid label{margin-top:0;font-size:.8rem}
+.billing-inputs-grid .span-2{grid-column:1/-1}
+.billing-totals-card{background:#0b131c;border:1px solid #b98c3e88;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.bill-row{display:flex;justify-content:space-between;gap:10px;font-size:.86rem;color:#d6dee6}
+.bill-grand-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px;padding-top:10px;border-top:1px dashed #4a5a6a}
+.bill-grand-row span{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#aab8c6}
+.bill-grand-row .metric{font-size:clamp(1.35rem,2.4vw,1.95rem);margin:3px 0 0}
+.export-btn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.export-btn-grid>*{min-height:44px;font-size:.84rem;padding:9px 10px}
+
+#cert-fullscreen-dialog{color:#f5eee3;background:#0e1721;border:1px solid #b5893e;border-radius:14px;padding:0;width:min(1160px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto}
+#cert-fullscreen-dialog::backdrop{background:#03070be6;backdrop-filter:blur(4px)}
+#cert-fullscreen-body{padding:14px}
+
+.print-only-sheet{display:none}
+.a4-invoice-sheet{background:#fdf8ec;color:#1f140c;border:3px solid #9a6d20;padding:20px;font-family:Arial,sans-serif}
+.a4-inv-head{display:flex;align-items:center;gap:14px;background:#111a24;color:#fff;padding:14px;border-radius:4px}
+.a4-inv-head img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #ffc857}
+.a4-inv-head h2{margin:2px 0;font-size:1.3rem}
+.a4-inv-head p{margin:0;font-size:.82rem;color:#cbd5e1}
+.a4-inv-venue{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f5e7c7;border:1px solid #b48a40;padding:10px 12px;margin:10px 0;font-size:.84rem}
+.a4-table{font-size:.84rem;margin:10px 0}
+
+@media(max-width:1020px){
+  .celebration-layout{grid-template-columns:minmax(0,1fr)}
+  .cert-ornament-inner{grid-template-columns:minmax(0,1fr)}
+  .cert-left{border-right:0;border-bottom:1px solid #c59743;padding-right:0;padding-bottom:12px}
+}
+@media(max-width:600px){
+  .stamp-showcase-grid,.mc-venue-body,.export-btn-grid,.bill-grand-row{grid-template-columns:minmax(0,1fr)}
+  .cert-seals-row{grid-template-columns:1fr 1fr}
+  .cert-seals-row .cert-qr-box{grid-column:1/-1}
+  .telugu-pills{gap:5px}
+  .pill-chip{font-size:.7rem;padding:4px 8px}
+}
+@media(max-width:359px){
+  .billing-inputs-grid{grid-template-columns:minmax(0,1fr)}
+  .billing-inputs-grid .span-2{grid-column:auto}
+  .cert-ornament-inner{padding:10px}
+}
+@media print{
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  header,#nav,#mobile-nav,footer,#toast,.telugu-banner,.celebration-billing-panel,.stamp-showcase,.complete-venue-card,.cert-section>.section-head,dialog{display:none!important}
+  main{max-width:none!important;padding:0!important;margin:0!important}
+  body[data-print-mode=invoice] #cert-print-root{display:none!important}
+  body[data-print-mode=invoice] #invoice-print-sheet{display:block!important}
+  body:not([data-print-mode=invoice]) #cert-print-root{display:block!important}
+  body:not([data-print-mode=invoice]) .celebration-layout{display:block!important}
+  body:not([data-print-mode=invoice]) .cert-section{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  body:not([data-print-mode=invoice]) .cert-ornament-inner{grid-template-columns:1.05fr 0.95fr!important}
+  body:not([data-print-mode=invoice]) .cert-left{border-right:1px solid #c59743!important;border-bottom:0!important;padding-right:10px!important}
+}
