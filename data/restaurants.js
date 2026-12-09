@@ -31,12 +31,20 @@ const imageByCategory = {
 
 const LAST_VERIFIED = '2026-12-09';
 
-function makeRestaurant(entry) {
-  const fallbackImage = imageByCategory[entry.category] || 'assets/icons/both.svg';
-  const image = entry.image || fallbackImage;
-  const isRealPhoto = image.startsWith('assets/restaurants/');
-  const photoKind =
-    entry.photoKind || (isRealPhoto ? 'branch-exterior' : 'illustration');
+const representativeFood = {
+  Mandi: ['chicken-mandi', 'mutton-mandi', 'mixed-mandi'],
+  Biryani: ['chicken-biryani', 'mutton-biryani', 'fry-biryani'],
+  Both: ['mixed-mandi', 'chicken-biryani', 'chicken-mandi']
+};
+function makeRestaurant(entry, index) {
+  const isVegetarian = /vegetarian|\bveg shanti/i.test(entry.name + ' ' + (entry.specialties || ''));
+  const fallbackImage = isVegetarian ? 'assets/icons/vegetarian.svg' : imageByCategory[entry.category] || 'assets/icons/both.svg';
+  const variants = representativeFood[entry.category] || representativeFood.Both;
+  const choice = /fry.piece|fry biryani/i.test(entry.specialties || '') && entry.category === 'Biryani' ? 'fry-biryani' : variants[index % variants.length];
+  const representative = !entry.image && !isVegetarian;
+  const image = entry.image || (representative ? `assets/restaurants/representative-${choice}.webp` : fallbackImage);
+  const photoKind = entry.photoKind || (entry.image ? 'branch-exterior' : representative ? 'representative' : 'illustration');
+  const isRealPhoto = ['branch-exterior', 'signature-food'].includes(photoKind);
   return {
     id: entry.id,
     name: entry.name,
@@ -48,11 +56,13 @@ function makeRestaurant(entry) {
     fallbackImage,
     isRealPhoto,
     photoKind,
-    imageSource: entry.imageSource || 'Local project illustration',
+    imageSource: entry.imageSource || (representative ? 'Generated representative food imagery — not restaurant-specific' : 'Local project illustration'),
     imageCredit:
       entry.imageCredit ||
-      'tarun-LTM-party-pending local vector artwork (view Google Maps for branch photos)',
+      (representative ? 'AI-generated illustrative food photograph; not an actual dish from this branch.' : 'Local vector artwork; view Maps for branch photos.'),
     mapsUrl: entry.mapsUrl || '',
+    mapsEmbedUrl: entry.mapsEmbedUrl || '',
+    referenceUrl: entry.referenceUrl || '',
     placeId: entry.placeId || '',
     officialWebsite: entry.officialWebsite || '',
     verification: entry.verification || 'Listed Candidate',
@@ -73,6 +83,7 @@ const restaurants = [
     specialties: 'Mutton Juicy Mandi, Chicken Al-Faham Mandi, Chicken Fry Piece Mandi',
     verification: 'Verified Branch',
     verificationSource: 'District.in, Wanderboat & Swiggy listings',
+    referenceUrl: 'https://www.district.in/dining/hyderabad/mannat-arabian-mandi-family-restaurant-suraram',
     featured: true
   },
   {

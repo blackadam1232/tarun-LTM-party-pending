@@ -106,8 +106,9 @@ function restaurantMapsUrl(r) {
       encodeURIComponent(r.placeId)
     );
   }
-  if (r.mapsUrl) return r.mapsUrl;
-  return mapsSearchUrl(`${r.name} ${r.area} Hyderabad`);
+  // A coordinate-only pin does not open the business details / reviews.
+  if (r.mapsUrl && !/[?&]query=-?\d+(?:\.\d+)?,(?:%20)?-?\d+(?:\.\d+)?(?:&|$)/i.test(r.mapsUrl)) return r.mapsUrl;
+  return mapsSearchUrl(`${r.name}, ${r.address || r.area + ', Hyderabad, Telangana'}`);
 }
 
 function restaurantDirectionsUrl(r) {
@@ -304,6 +305,8 @@ function casePage() {
   }%"></i></div></div>`;
 }
 
+const PAGE_SIZE = 16;
+let visibleCount = PAGE_SIZE;
 const filterState = {
   area: 'All areas',
   food: 'All',
@@ -337,105 +340,69 @@ function renderImageAttribution(r) {
   return `<p class="venue-credit"><b>Image:</b> ${sourceHtml} · ${esc(r.imageCredit)}</p>`;
 }
 
+function photoMeta(r) {
+  const kinds = {
+    'branch-exterior': ['has-photo', 'Branch photo', `Restaurant exterior: ${r.name}, ${r.area}`],
+    'signature-food': ['has-food-photo', 'Brand food photo', `Brand-associated dish photo; not necessarily this branch`],
+    representative: ['has-representative', 'AI food illustration', 'Generated representative food image; not an actual restaurant photo'],
+    illustration: ['is-illustration', 'Food illustration', 'Illustrative food artwork']
+  };
+  return kinds[r.photoKind] || kinds.illustration;
+}
+function mediaHtml(r, featured = false, modal = false) {
+  const [cls, badge, alt] = photoMeta(r);
+  return `<div class="foodicon ${cls}">
+    <img src="${esc(r.image)}" data-fallback="${esc(r.fallbackImage)}" alt="${esc(alt)}" loading="eager" decoding="async" width="800" height="450">
+    <span class="evidence-num overlay-tl">Evidence #${evidenceNumbers.get(r.id)}</span>
+    ${r.featured ? '<span class="priority-badge overlay-tr">Priority lead</span>' : ''}
+    <span class="media-badge overlay-br">${esc(badge)}</span>
+  </div>`;
+}
+function mapReferenceType(r) {
+  if (r.placeId) return 'Place ID supplied';
+  if (r.mapsUrl && /maps\/place\/|maps\.app\.goo\.gl|goo\.gl\/maps/.test(r.mapsUrl)) return 'Saved Maps listing link';
+  if (r.mapsUrl) return 'Saved location reference';
+  return 'Name + address search';
+}
 function renderVenueCard(r, featuredMode = false) {
-  const fav = isFavourite(r.id);
-  const selected = state.venue === r.id;
-  const evNum = evidenceNumbers.get(r.id) || '000';
+  const fav = isFavourite(r.id), selected = state.venue === r.id;
   const catLabel = r.category === 'Both' ? 'Mandi & Biryani' : r.category;
-  const mapsHref = restaurantMapsUrl(r);
-  const dirHref = restaurantDirectionsUrl(r);
-  const photoClass =
-    r.photoKind === 'branch-exterior'
-      ? 'has-photo'
-      : r.photoKind === 'signature-food'
-      ? 'has-food-photo'
-      : 'is-illustration';
-  const mediaBadge =
-    r.photoKind === 'branch-exterior'
-      ? 'VERIFIED BRANCH PHOTO'
-      : r.photoKind === 'signature-food'
-      ? r.imageCredit.includes('CC0')
-        ? 'SIGNATURE FOOD PHOTO · CC0'
-        : 'SIGNATURE FOOD PHOTO · CC BY-SA'
-      : 'ILLUSTRATION · SEE MAPS PHOTOS';
-  const altText =
-    r.photoKind === 'branch-exterior'
-      ? `Exterior photograph of ${r.name} (${r.area} branch)`
-      : r.photoKind === 'signature-food'
-      ? `Signature dish photograph for ${r.name} (${r.area}) via Wikimedia Commons`
-      : `Illustration for ${r.name} (${catLabel} in ${r.area}) — view Google Maps for real photos`;
-
-  return `<article class="panel venue ${selected ? 'is-selected' : ''} ${
-    featuredMode ? 'is-featured' : ''
-  }">
-    <div class="foodicon ${photoClass}">
-      <img src="${esc(r.image)}" data-fallback="${esc(
-    r.fallbackImage
-  )}" alt="${esc(
-    altText
-  )}" loading="eager" decoding="async" width="800" height="450" onerror="this.onerror=null;this.src=this.dataset.fallback;this.parentElement.className='foodicon is-illustration'">
-      <span class="evidence-num overlay-tl">Evidence #${evNum}</span>
-      ${
-        r.featured
-          ? '<span class="priority-badge overlay-tr">Priority Lead</span>'
-          : ''
-      }
-      <span class="media-badge overlay-br">${mediaBadge}</span>
-    </div>
-    <div class="venue-meta">
-      <span class="tag">${esc(catLabel)}</span>
-      <span class="verify-tag ${
-        r.verification === 'Verified Branch' ? 'verified' : 'candidate'
-      }">${esc(r.verification)}</span>
-    </div>
-    <h3>${esc(r.name)}</h3>
-    <p class="locality">📍 ${esc(r.area)}</p>
-    ${
-      r.address
-        ? `<p class="venue-detail"><b>Address:</b> ${esc(r.address)}</p>`
-        : ''
-    }
-    ${
-      r.specialties
-        ? `<p class="venue-detail"><b>Specialties:</b> ${esc(r.specialties)}</p>`
-        : ''
-    }
-    ${renderImageAttribution(r)}
-    <p class="venue-detail"><b>Verified via:</b> ${esc(
-      r.verificationSource
-    )} (${esc(r.lastVerified)})</p>
-    ${
-      r.officialWebsite
-        ? `<p class="venue-site"><a href="${esc(
-            r.officialWebsite
-          )}" target="_blank" rel="noopener noreferrer">Official website / branch page ↗</a></p>`
-        : ''
-    }
-    <div class="actions venue-actions">
-      <a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(
-        mapsHref
-      )}">View on Google Maps ↗</a>
-      <a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${esc(
-        dirHref
-      )}">Get Directions ↗</a>
-      <a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${esc(
-        mapsHref
-      )}">Photos & Reviews ↗</a>
-      <button type="button" class="secondary ${
-        fav ? 'is-fav' : ''
-      }" data-fav="${esc(r.id)}">${
-    fav ? '♥ Saved Favourite' : '♡ Save Favourite'
-  }</button>
-      <button type="button" class="${
-        selected ? 'success' : ''
-      }" data-choose="${esc(r.id)}">${
-    selected ? '✓ Selected Venue' : 'Select Party Venue'
-  }</button>
-      <button type="button" class="secondary wa-btn" data-share-venue="${esc(
-        r.id
-      )}">Share on WhatsApp</button>
+  return `<article class="panel venue ${selected ? 'is-selected' : ''} ${featuredMode ? 'is-featured' : ''}">
+    <button type="button" class="venue-media" data-details="${esc(r.id)}" aria-label="Details for ${esc(r.name)}, ${esc(r.area)}">${mediaHtml(r, featuredMode)}</button>
+    <div class="venue-meta"><span class="tag">${esc(catLabel)}</span>${selected ? '<span class="selected-label">✓ Selected</span>' : ''}</div>
+    <h3>${esc(r.name)}</h3><p class="locality">📍 ${esc(r.area)}</p>
+    <p class="venue-detail venue-specialty">${esc(r.specialties || 'See listing for menu details')}</p>
+    <div class="actions venue-actions compact-actions">
+      <a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(restaurantMapsUrl(r))}">View Maps ↗</a>
+      <button type="button" class="secondary ${fav ? 'is-fav' : ''}" aria-pressed="${fav}" data-fav="${esc(r.id)}">${fav ? '♥ Saved' : '♡ Save'}</button>
+      <button type="button" class="${selected ? 'success' : 'secondary'}" data-choose="${esc(r.id)}">${selected ? '✓ Selected' : 'Select Venue'}</button>
+      <button type="button" class="secondary" data-details="${esc(r.id)}">Details →</button>
     </div>
   </article>`;
+}
+function openRestaurantDetails(id) {
+  const r = restaurantsById.get(id), dialog = $('#restaurant-dialog');
+  if (!r || !dialog) return;
+  const selected = state.venue === id, fav = isFavourite(id);
+  const suppliedEmbed = /^https:\/\/www\.google\.com\/maps\/embed\?pb=/.test(r.mapsEmbedUrl) ? r.mapsEmbedUrl : '';
+  $('#restaurant-details').innerHTML = `${mediaHtml(r, false, true)}
+    <div class="detail-body"><div class="eyebrow">Restaurant evidence · ${esc(r.area)}</div><h2 id="restaurant-dialog-title">${esc(r.name)}</h2>
+    <div class="venue-meta"><span class="tag">${esc(r.category)}</span><span class="verify-tag">${esc(r.verification)} · supplied data</span></div>
+    <p><b>Address:</b> ${esc(r.address || 'Check Maps for the exact address')}</p>
+    <p><b>Specialties:</b> ${esc(r.specialties || 'See restaurant menu')}</p>${renderImageAttribution(r)}
+    <p class="venue-detail"><b>Listing source:</b> ${esc(r.verificationSource)} · ${esc(r.lastVerified)} (original dataset)</p>
+    ${r.referenceUrl ? `<p class="venue-site"><a href="${esc(r.referenceUrl)}" target="_blank" rel="noopener noreferrer">Restaurant reference ↗</a></p>` : ''}
+    ${r.officialWebsite ? `<p class="venue-site"><a href="${esc(r.officialWebsite)}" target="_blank" rel="noopener noreferrer">Official site / branch page ↗</a></p>` : ''}
+    <div class="map-reference"><b>Google Maps</b><p class="muted">${esc(mapReferenceType(r))}. Confirm branch details, opening hours and seating on Maps.</p>
+    ${suppliedEmbed ? `<button type="button" class="secondary" data-map-preview="${esc(id)}">Load map preview</button><div id="map-preview"></div>` : ''}
+    <div class="venue-actions"><a class="btn" href="${esc(restaurantMapsUrl(r))}" target="_blank" rel="noopener noreferrer">Photos & Reviews ↗</a><a class="btn secondary" href="${esc(restaurantDirectionsUrl(r))}" target="_blank" rel="noopener noreferrer">Directions ↗</a></div></div>
+    <div class="venue-actions"><button type="button" class="${selected ? 'success' : ''}" data-choose="${esc(id)}">${selected ? '✓ Selected' : 'Select Party Venue'}</button><button type="button" class="secondary ${fav ? 'is-fav' : ''}" data-fav="${esc(id)}" aria-pressed="${fav}">${fav ? '♥ Saved' : '♡ Save Favourite'}</button><button type="button" class="success" data-share-venue="${esc(id)}">Share on WhatsApp</button></div></div>`;
+  dialog.dataset.restaurantId = id;
+  if (!dialog.open) { dialog.showModal(); document.body.classList.add('dialog-open'); }
+}
+function closeRestaurantDetails() {
+  const dialog = $('#restaurant-dialog');
+  if (dialog.open) dialog.close();
 }
 
 function locations() {
@@ -448,11 +415,12 @@ function locations() {
   const bothCount = restaurants.filter((r) => r.category === 'Both').length;
   const exactMapCount = restaurants.filter((r) => r.mapsUrl || r.placeId).length;
   const realPhotoCount = restaurants.filter((r) => r.isRealPhoto).length;
+  const repCount = restaurants.filter((r) => r.photoKind === 'representative').length;
   const featuredList = restaurants.filter((r) => r.featured);
 
   return `${heading('Operation: Food', 'Investigation')}<p class="gold lead-quote">Tarun bro, locations kuda ready. Ippudu party ivvu ra!</p>
   <div class="grid stats-grid">${[
-    ['Total Restaurants', restaurants.length, 'gold', `${exactMapCount} exact Maps pins · ${realPhotoCount} verified photos`],
+    ['Total Restaurants', restaurants.length, 'gold', `${exactMapCount} supplied Maps refs · ${realPhotoCount} original photo records`],
     ['Areas Covered', areas.length, 'green', 'North & West Hyderabad'],
     ['Mandi Restaurants', mandiCount, 'red', `Includes ${bothCount} Mandi + Biryani`],
     ['Biryani Restaurants', biryaniCount, 'gold', `Includes ${bothCount} Mandi + Biryani`]
@@ -463,20 +431,8 @@ function locations() {
     )
     .join('')}</div>
   <div id="selected-venue-slot">${renderSelectedVenueBanner()}</div>
-  <section class="featured-section" aria-labelledby="featured-heading">
-    <div class="section-head">
-      <div><div class="eyebrow">Priority Evidence · Top Picks</div><h2 id="featured-heading">Featured Party Destinations</h2></div>
-      <span class="stamp">Priority Branches</span>
-    </div>
-    <div class="venue-grid" id="featured-venues">${featuredList
-      .map((r) => renderVenueCard(r, true))
-      .join('')}</div>
-  </section>
-  <section aria-labelledby="directory-heading">
-    <div class="section-head">
-      <div><div class="eyebrow">Full Case Board</div><h2 id="directory-heading">All Investigated Restaurants</h2></div>
-      <span class="muted" id="filter-status" role="status"></span>
-    </div>
+  <p class="photo-notice">${repCount} cards use AI-generated representative food imagery, not branch photos. Open Maps for actual venue photos.</p>
+  <section class="directory-filters" aria-label="Restaurant search">
     <div class="panel filters">
       <div class="filter-search">
         <label for="search">Search restaurant, area, or specialty</label>
@@ -515,7 +471,7 @@ function locations() {
       <div class="filter-actions">
         <button type="button" id="photos-only" class="${
           filterState.photosOnly ? 'success' : 'secondary'
-        }" aria-pressed="${filterState.photosOnly}">📷 Real Photos (${realPhotoCount})</button>
+        }" aria-pressed="${filterState.photosOnly}">Original photos (${realPhotoCount})</button>
         <button type="button" id="fav-only" class="${
           filterState.favOnly ? 'success' : 'secondary'
         }" aria-pressed="${filterState.favOnly}">♥ Favourites (${
@@ -524,9 +480,25 @@ function locations() {
         <button type="button" id="clear-filters" class="secondary">Clear filters</button>
       </div>
     </div>
-    <div class="venue-grid" id="venues"></div>
   </section>
-  <section class="area-discovery" aria-labelledby="discovery-heading">
+  <section class="featured-section" aria-labelledby="featured-heading">
+    <div class="section-head">
+      <div><div class="eyebrow">Priority Evidence · Top Picks</div><h2 id="featured-heading">Featured Party Destinations</h2></div>
+      <span class="stamp">Priority Branches</span>
+    </div>
+    <div class="venue-grid" id="featured-venues">${featuredList
+      .map((r) => renderVenueCard(r, true))
+      .join('')}</div>
+  </section>
+  <section aria-labelledby="directory-heading">
+    <div class="section-head">
+      <div><div class="eyebrow">Full Case Board</div><h2 id="directory-heading">All Investigated Restaurants</h2></div>
+      <span class="muted" id="filter-status" role="status"></span>
+    </div>
+    <div class="venue-grid" id="venues"></div>
+    <div class="directory-pagination" id="directory-pagination"></div>
+  </section>
+  <details class="area-discovery" aria-labelledby="discovery-heading" id="area-discovery"><summary class="discovery-summary">Explore all ${areas.length} areas on Google Maps</summary>
     <div class="section-head">
       <div><div class="eyebrow">Google Maps Discovery · No API Key</div><h2 id="discovery-heading">Explore All ${
         areas.length
@@ -550,10 +522,11 @@ function locations() {
           .join('')}</div></div>`;
       })
       .join('')}</div>
-  </section>`;
+  </details>`;
 }
 
-function drawVenues() {
+function drawVenues(reset = true) {
+  if (reset) visibleCount = PAGE_SIZE;
   const q = filterState.search.trim().toLowerCase();
   const filtered = restaurants.filter((r) => {
     const areaMatch = filterState.area === 'All areas' || r.area === filterState.area;
@@ -574,7 +547,7 @@ function drawVenues() {
 
   const statusEl = $('#filter-status');
   if (statusEl) {
-    statusEl.textContent = `Showing ${filtered.length} of ${restaurants.length} restaurants`;
+    statusEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'} · ${Math.min(visibleCount, filtered.length)} displayed`;
   }
 
   const photoBtn = $('#photos-only');
@@ -599,12 +572,17 @@ function drawVenues() {
   const venuesEl = $('#venues');
   if (!venuesEl) return;
 
+  const pagination = $('#directory-pagination');
+  const featured = $('.featured-section');
+  if (featured) featured.hidden = Boolean(q || filterState.area !== 'All areas' || filterState.food !== 'All' || filterState.favOnly || filterState.photosOnly);
   if (!filtered.length) {
+    if (pagination) pagination.innerHTML = '';
     venuesEl.innerHTML = `<div class="paper empty-state"><h3>No matching evidence found</h3><p>No restaurants matched your current search or filter selection. Try clearing filters or explore the area Google Maps links below.</p><div class="actions"><button type="button" id="empty-clear-filters">Clear all filters</button></div></div>`;
     return;
   }
 
-  venuesEl.innerHTML = filtered.map((r) => renderVenueCard(r, false)).join('');
+  venuesEl.innerHTML = filtered.slice(0, visibleCount).map((r) => renderVenueCard(r, false)).join('');
+  if (pagination) pagination.innerHTML = visibleCount < filtered.length ? `<button type="button" class="secondary" id="load-more">Show ${Math.min(PAGE_SIZE, filtered.length - visibleCount)} more restaurants ↓</button><span class="muted">${Math.min(visibleCount, filtered.length)} / ${filtered.length}</span>` : `<span class="muted">All ${filtered.length} matching restaurants shown</span>`;
 }
 
 function refreshLocationUI() {
@@ -617,7 +595,7 @@ function refreshLocationUI() {
       .map((r) => renderVenueCard(r, true))
       .join('');
   }
-  drawVenues();
+  drawVenues(false);
 }
 
 function resetLocationFilters() {
@@ -758,6 +736,8 @@ function render() {
     )
     .join('');
 
+  closeRestaurantDetails();
+  $('#mobile-nav').innerHTML = [['dashboard','Home','⌂'],['locations','Locations','⌖'],['voting','Vote','✓'],['games','Games','♟']].map(([key,label,icon]) => `<a href="#${key}" class="${p===key?'active':''}" ${p===key?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</a>`).join('') + `<button type="button" id="more-nav" aria-controls="nav" aria-expanded="false" class="${['case','invoice','friends','complete'].includes(p)?'active':''}"><span aria-hidden="true">☰</span>More</button>`;
   app.innerHTML = {
     dashboard,
     case: casePage,
@@ -833,7 +813,7 @@ app.addEventListener('input', (e) => {
 });
 
 app.addEventListener('change', (e) => {
-  if (e.target.id === 'venue' && document.body.dataset.page === 'voting') {
+  if (['venue','cuisine','date','time'].includes(e.target.id) && document.body.dataset.page === 'voting') {
     readVote();
     updateVoteSummary();
   }
@@ -842,9 +822,12 @@ app.addEventListener('change', (e) => {
 const random = (a) => a[Math.floor(Math.random() * a.length)];
 let rotation = 0;
 
-app.addEventListener('click', (e) => {
+document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b || (!app.contains(b) && !$('#restaurant-dialog').contains(b))) return;
+  if (b.dataset.details) { openRestaurantDetails(b.dataset.details); return; }
+  if (b.id === 'close-restaurant') { closeRestaurantDetails(); return; }
+  if (b.dataset.mapPreview) { const r = restaurantsById.get(b.dataset.mapPreview); if (r && /^https:\/\/www\.google\.com\/maps\/embed\?pb=/.test(r.mapsEmbedUrl)) { const f=document.createElement('iframe'); f.src=r.mapsEmbedUrl; f.title='Google Maps location'; f.loading='lazy'; f.referrerPolicy='no-referrer-when-downgrade'; $('#map-preview').replaceChildren(f); b.hidden=true; } return; }
 
   if (b.dataset.fav !== undefined) {
     const id = b.dataset.fav;
@@ -855,6 +838,7 @@ app.addEventListener('click', (e) => {
       : favourites.filter((item) => item !== id);
     saveFavourites();
     refreshLocationUI();
+    if ($('#restaurant-dialog').open) openRestaurantDetails(id);
     toast(adding ? 'Saved to favourites locally' : 'Removed from favourites');
     return;
   }
@@ -865,6 +849,7 @@ app.addEventListener('click', (e) => {
     if (!chosen) return;
     selectVenue(id);
     refreshLocationUI();
+    if ($('#restaurant-dialog').open) openRestaurantDetails(id);
     toast(`Selected party venue: ${chosen.name} (${chosen.area})`);
     return;
   }
@@ -882,6 +867,10 @@ app.addEventListener('click', (e) => {
   }
 
   switch (b.id) {
+    case 'load-more':
+      visibleCount += PAGE_SIZE;
+      drawVenues(false);
+      break;
     case 'photos-only':
       filterState.photosOnly = !filterState.photosOnly;
       drawVenues();
@@ -998,10 +987,17 @@ app.addEventListener('click', (e) => {
   }
 });
 
-$('#menu-toggle').addEventListener('click', () => {
+function toggleMenu() {
   const open = $('#nav').classList.toggle('open');
   $('#menu-toggle').setAttribute('aria-expanded', String(open));
-});
+  $('#more-nav')?.setAttribute('aria-expanded', String(open));
+}
+$('#menu-toggle').addEventListener('click', toggleMenu);
+$('#mobile-nav').addEventListener('click', e => { if (e.target.closest('#more-nav')) toggleMenu(); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { $('#nav').classList.remove('open'); $('#menu-toggle').setAttribute('aria-expanded','false'); $('#more-nav')?.setAttribute('aria-expanded','false'); } });
+$('#restaurant-dialog').addEventListener('close', () => { document.body.classList.remove('dialog-open'); $('#restaurant-details').replaceChildren(); });
+$('#restaurant-dialog').addEventListener('click', e => { if (e.target === $('#restaurant-dialog')) closeRestaurantDetails(); });
+document.addEventListener('error', e => { const img=e.target; if (!(img instanceof HTMLImageElement) || !img.dataset.fallback) return; const f=img.dataset.fallback; delete img.dataset.fallback; img.src=f; img.alt='Food illustration fallback'; img.closest('.foodicon').className='foodicon is-illustration'; const badge=img.parentElement.querySelector('.media-badge'); if (badge) badge.textContent='Food illustration'; }, true);
 
 window.addEventListener('hashchange', render);
 render();
