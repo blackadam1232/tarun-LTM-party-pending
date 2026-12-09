@@ -308,7 +308,8 @@ const filterState = {
   area: 'All areas',
   food: 'All',
   search: '',
-  favOnly: false
+  favOnly: false,
+  photosOnly: false
 };
 
 function renderSelectedVenueBanner() {
@@ -325,10 +326,14 @@ function renderSelectedVenueBanner() {
 }
 
 function renderImageAttribution(r) {
-  const isUrl = /^https?:\/\//.test(r.imageSource || '');
+  const src = r.imageSource || '';
+  const isUrl = /^https?:\/\//.test(src);
+  const linkText = src.includes('commons.wikimedia.org')
+    ? 'Wikimedia Commons ↗'
+    : 'Official branch source ↗';
   const sourceHtml = isUrl
-    ? `<a href="${esc(r.imageSource)}" target="_blank" rel="noopener noreferrer">Official branch source ↗</a>`
-    : esc(r.imageSource);
+    ? `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
+    : esc(src);
   return `<p class="venue-credit"><b>Image:</b> ${sourceHtml} · ${esc(r.imageCredit)}</p>`;
 }
 
@@ -339,28 +344,41 @@ function renderVenueCard(r, featuredMode = false) {
   const catLabel = r.category === 'Both' ? 'Mandi & Biryani' : r.category;
   const mapsHref = restaurantMapsUrl(r);
   const dirHref = restaurantDirectionsUrl(r);
-  const altText = r.isRealPhoto
-    ? `Exterior photograph of ${r.name} (${r.area} branch)`
-    : `Illustration for ${r.name} (${catLabel} in ${r.area}) — view Google Maps for real photos`;
+  const photoClass =
+    r.photoKind === 'branch-exterior'
+      ? 'has-photo'
+      : r.photoKind === 'signature-food'
+      ? 'has-food-photo'
+      : 'is-illustration';
+  const mediaBadge =
+    r.photoKind === 'branch-exterior'
+      ? 'VERIFIED BRANCH PHOTO'
+      : r.photoKind === 'signature-food'
+      ? 'SIGNATURE FOOD PHOTO · CC BY-SA'
+      : 'ILLUSTRATION · SEE MAPS PHOTOS';
+  const altText =
+    r.photoKind === 'branch-exterior'
+      ? `Exterior photograph of ${r.name} (${r.area} branch)`
+      : r.photoKind === 'signature-food'
+      ? `Signature dish photograph for ${r.name} (${r.area}) via Wikimedia Commons`
+      : `Illustration for ${r.name} (${catLabel} in ${r.area}) — view Google Maps for real photos`;
 
   return `<article class="panel venue ${selected ? 'is-selected' : ''} ${
     featuredMode ? 'is-featured' : ''
   }">
-    <div class="foodicon ${r.isRealPhoto ? 'has-photo' : 'is-illustration'}">
+    <div class="foodicon ${photoClass}">
       <img src="${esc(r.image)}" data-fallback="${esc(
     r.fallbackImage
   )}" alt="${esc(
     altText
-  )}" loading="lazy" width="800" height="450" onerror="this.onerror=null;this.src=this.dataset.fallback;this.parentElement.classList.remove('has-photo');this.parentElement.classList.add('is-illustration')">
+  )}" loading="lazy" width="800" height="450" onerror="this.onerror=null;this.src=this.dataset.fallback;this.parentElement.className='foodicon is-illustration'">
       <span class="evidence-num overlay-tl">Evidence #${evNum}</span>
       ${
         r.featured
           ? '<span class="priority-badge overlay-tr">Priority Lead</span>'
           : ''
       }
-      <span class="media-badge overlay-br">${
-        r.isRealPhoto ? 'VERIFIED BRANCH PHOTO' : 'ILLUSTRATION · SEE MAPS PHOTOS'
-      }</span>
+      <span class="media-badge overlay-br">${mediaBadge}</span>
     </div>
     <div class="venue-meta">
       <span class="tag">${esc(catLabel)}</span>
@@ -432,7 +450,7 @@ function locations() {
 
   return `${heading('Operation: Food', 'Investigation')}<p class="gold lead-quote">Tarun bro, locations kuda ready. Ippudu party ivvu ra!</p>
   <div class="grid stats-grid">${[
-    ['Total Restaurants', restaurants.length, 'gold', `${exactMapCount} exact Maps pins · ${realPhotoCount} branch photos`],
+    ['Total Restaurants', restaurants.length, 'gold', `${exactMapCount} exact Maps pins · ${realPhotoCount} verified photos`],
     ['Areas Covered', areas.length, 'green', 'North & West Hyderabad'],
     ['Mandi Restaurants', mandiCount, 'red', `Includes ${bothCount} Mandi + Biryani`],
     ['Biryani Restaurants', biryaniCount, 'gold', `Includes ${bothCount} Mandi + Biryani`]
@@ -493,6 +511,9 @@ function locations() {
           .join('')}</div>
       </div>
       <div class="filter-actions">
+        <button type="button" id="photos-only" class="${
+          filterState.photosOnly ? 'success' : 'secondary'
+        }" aria-pressed="${filterState.photosOnly}">📷 Real Photos (${realPhotoCount})</button>
         <button type="button" id="fav-only" class="${
           filterState.favOnly ? 'success' : 'secondary'
         }" aria-pressed="${filterState.favOnly}">♥ Favourites (${
@@ -545,12 +566,19 @@ function drawVenues() {
         .toLowerCase()
         .includes(q);
     const favMatch = !filterState.favOnly || isFavourite(r.id);
-    return areaMatch && foodMatch && textMatch && favMatch;
+    const photoMatch = !filterState.photosOnly || r.isRealPhoto;
+    return areaMatch && foodMatch && textMatch && favMatch && photoMatch;
   });
 
   const statusEl = $('#filter-status');
   if (statusEl) {
     statusEl.textContent = `Showing ${filtered.length} of ${restaurants.length} restaurants`;
+  }
+
+  const photoBtn = $('#photos-only');
+  if (photoBtn) {
+    photoBtn.className = filterState.photosOnly ? 'success' : 'secondary';
+    photoBtn.setAttribute('aria-pressed', String(filterState.photosOnly));
   }
 
   const favBtn = $('#fav-only');
@@ -595,6 +623,7 @@ function resetLocationFilters() {
   filterState.food = 'All';
   filterState.search = '';
   filterState.favOnly = false;
+  filterState.photosOnly = false;
   if ($('#area')) $('#area').value = 'All areas';
   if ($('#search')) $('#search').value = '';
   drawVenues();
@@ -851,6 +880,10 @@ app.addEventListener('click', (e) => {
   }
 
   switch (b.id) {
+    case 'photos-only':
+      filterState.photosOnly = !filterState.photosOnly;
+      drawVenues();
+      break;
     case 'fav-only':
       filterState.favOnly = !filterState.favOnly;
       drawVenues();
