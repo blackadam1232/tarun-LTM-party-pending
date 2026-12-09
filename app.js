@@ -354,7 +354,9 @@ function renderVenueCard(r, featuredMode = false) {
     r.photoKind === 'branch-exterior'
       ? 'VERIFIED BRANCH PHOTO'
       : r.photoKind === 'signature-food'
-      ? 'SIGNATURE FOOD PHOTO · CC BY-SA'
+      ? r.imageCredit.includes('CC0')
+        ? 'SIGNATURE FOOD PHOTO · CC0'
+        : 'SIGNATURE FOOD PHOTO · CC BY-SA'
       : 'ILLUSTRATION · SEE MAPS PHOTOS';
   const altText =
     r.photoKind === 'branch-exterior'
