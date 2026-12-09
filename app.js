@@ -373,7 +373,7 @@ function renderVenueCard(r, featuredMode = false) {
     r.fallbackImage
   )}" alt="${esc(
     altText
-  )}" loading="lazy" width="800" height="450" onerror="this.onerror=null;this.src=this.dataset.fallback;this.parentElement.className='foodicon is-illustration'">
+  )}" loading="eager" decoding="async" width="800" height="450" onerror="this.onerror=null;this.src=this.dataset.fallback;this.parentElement.className='foodicon is-illustration'">
       <span class="evidence-num overlay-tl">Evidence #${evNum}</span>
       ${
         r.featured
